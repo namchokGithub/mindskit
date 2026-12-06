@@ -49,11 +49,12 @@ import {
   isClipboardImageCopySupported,
 } from "@/features/screenshot-beautifier/export";
 import {
-  extractImageFileFromClipboard,
   formatFileSize,
   validateScreenshotDimensions,
   validateScreenshotFile,
 } from "@/features/screenshot-beautifier/image";
+import { CLIPBOARD_NOT_IMAGE_MESSAGE } from "@/features/images/clipboard";
+import { useImagePaste } from "@/hooks/use-image-paste";
 import { cn } from "@/lib/utils";
 
 const PAGE_PATH = "/images/screenshot-beautifier";
@@ -253,27 +254,10 @@ export function ScreenshotBeautifierPage() {
     };
   }, [screenshotUrl]);
 
-  useEffect(() => {
-    const onPaste = (event: ClipboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const isEditableTarget =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.isContentEditable;
-      if (isEditableTarget) return;
-      const items = Array.from(event.clipboardData?.items ?? []);
-      const file = extractImageFileFromClipboard(items);
-      if (!file) {
-        setError("Clipboard does not contain an image.");
-        return;
-      }
-      event.preventDefault();
-      handleFile(file);
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screenshotUrl]);
+  useImagePaste(
+    (file) => void handleFile(file),
+    () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE),
+  );
 
   useLayoutEffect(() => {
     const wrapper = stageWrapperRef.current;

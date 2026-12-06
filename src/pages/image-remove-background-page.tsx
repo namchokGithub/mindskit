@@ -32,10 +32,12 @@ import {
   type Rect,
   type RefineSettings,
 } from '@/features/images/mask-refine'
+import { CLIPBOARD_NOT_IMAGE_MESSAGE } from '@/features/images/clipboard'
 import { handoffValidationInput, toHandoffFile } from '@/features/images/handoff'
 import { segmentForegroundMask } from '@/features/images/remove-background'
 import { MAX_IMAGE_DIMENSION, validateImageForResize } from '@/features/images/resize'
 import { useImageHandoff } from '@/hooks/use-image-handoff'
+import { useImagePaste } from '@/hooks/use-image-paste'
 import { cn } from '@/lib/utils'
 
 /** Refinement and painting run at this size; the model itself works at 1024 px. Export uses the original size. */
@@ -250,6 +252,7 @@ export function ImageRemoveBackgroundPage() {
   }
 
   const { receivedFrom, dismiss: dismissReceived } = useImageHandoff(PAGE_PATH, (file) => handleFile(file, true))
+  useImagePaste((file) => void handleFile(file), () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE), !busy)
 
   const runRemoveBackground = async () => {
     if (!working) return
@@ -561,7 +564,7 @@ export function ImageRemoveBackgroundPage() {
       <EmptyState
         icon={ImagePlus}
         title={isLoading ? 'Loading image…' : 'Choose an image'}
-        hint="Drag and drop a PNG, JPEG, or WebP here (up to 20 MiB and 10,000 px per side). Everything runs in your browser."
+        hint="Drag and drop or paste a PNG, JPEG, or WebP here (up to 20 MiB and 10,000 px per side). Everything runs in your browser."
         action={<Button type="button" size="sm" onClick={() => fileInputRef.current?.click()} disabled={isLoading}><ImagePlus />Choose image</Button>}
         className={cn('transition-colors', isDraggingFile && 'border-primary bg-primary/5')}
       />

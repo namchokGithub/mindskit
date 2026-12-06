@@ -35,9 +35,11 @@ import {
   type ImageBounds,
   type ImageTransform,
 } from '@/features/images/crop'
+import { CLIPBOARD_NOT_IMAGE_MESSAGE } from '@/features/images/clipboard'
 import { handoffValidationInput, toHandoffFile } from '@/features/images/handoff'
 import { resolveExportedMimeType } from '@/features/images/resize'
 import { useImageHandoff } from '@/hooks/use-image-handoff'
+import { useImagePaste } from '@/hooks/use-image-paste'
 import { cn } from '@/lib/utils'
 
 const PAGE_PATH = '/images/crop'
@@ -214,6 +216,7 @@ export function ImageCropPage() {
   }
 
   const { receivedFrom, dismiss: dismissReceived } = useImageHandoff(PAGE_PATH, (file) => handleFile(file, true))
+  useImagePaste(handleFile, () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE))
 
   const applyRatio = (nextRatio: number | null) => {
     if (cropRect && cropBounds) setCropRect(applyAspectRatio(cropRect, nextRatio, cropBounds))
@@ -421,7 +424,7 @@ export function ImageCropPage() {
           )}
         >
           <ImagePlus className="size-6 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">Drag and drop an image here, or click to browse.</p>
+          <p className="text-sm text-muted-foreground">Drag and drop, paste, or click to browse.</p>
           <p className="text-xs text-muted-foreground/80">PNG, JPG, WebP, GIF, BMP, and more</p>
         </div>
       ) : (

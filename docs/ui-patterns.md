@@ -49,6 +49,7 @@ ad-hoc dashed boxes. Editors keep their own placeholder text ("Result will appea
 - Rendered previews (not editors) are wrapped in `ResultReveal`, which fades and slides in by 4 px when a new result appears.
 - Status and warnings go below the workspace with `ToolStatus` and warning notes, never inside the result text.
 - Image results add `SendToImageTool` next to Download, and image pages that accept files use `useImageHandoff` plus `ReceivedImageNote` so results can move between image tools.
+- Image pages that accept files also call `useImagePaste` (Ctrl/Cmd+V outside text fields) and set `CLIPBOARD_NOT_IMAGE_MESSAGE` as the page error when the paste holds no image; mention pasting in the drop zone hint.
 
 ## Cards and focus
 

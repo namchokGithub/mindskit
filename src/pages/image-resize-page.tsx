@@ -23,8 +23,10 @@ import {
   type ImageSize,
   type ResizeFormat,
 } from '@/features/images/resize'
+import { CLIPBOARD_NOT_IMAGE_MESSAGE } from '@/features/images/clipboard'
 import { handoffValidationInput, toHandoffFile } from '@/features/images/handoff'
 import { useImageHandoff } from '@/hooks/use-image-handoff'
+import { useImagePaste } from '@/hooks/use-image-paste'
 import { cn } from '@/lib/utils'
 
 const PAGE_PATH = '/images/resize'
@@ -156,6 +158,7 @@ export function ImageResizePage() {
   }
 
   const { receivedFrom, dismiss: dismissReceived } = useImageHandoff(PAGE_PATH, (nextFile) => handleFile(nextFile, true))
+  useImagePaste(handleFile, () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE), progress === null)
 
   const updateJob = (id: number, patch: Partial<ResizeJob>) => {
     setJobs((current) => current.map((job) => (job.id === id ? { ...job, ...patch } : job)))
@@ -306,7 +309,7 @@ export function ImageResizePage() {
           className={cn('flex min-h-70 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card p-6 text-center shadow-sm transition-colors', isDraggingFile && 'border-primary bg-primary/5')}
         >
           <ImagePlus className="size-7 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">Drag and drop an image here, or click to browse.</span>
+          <span className="text-sm text-muted-foreground">Drag and drop, paste, or click to browse.</span>
           <span className="text-xs text-muted-foreground/80">PNG, JPEG, or WebP · up to 20 MiB</span>
         </button>
       ) : (

@@ -84,6 +84,7 @@ CSV requires a header and preserves values as text, including leading zeros. Emp
 - Screenshot Beautifier: compose a PNG/JPEG/WebP screenshot with a solid or gradient background, padding, radius, shadow, canvas-size preset, generic browser/device frame chrome, and perspective tilt, then export PNG/JPG at up to 2x resolution or copy the result to the clipboard
 - Karaoke Image Maker: place Thai lines and their karaoke readings (generated or typed, or sent from the Thai Karaoke Converter) on a PNG/JPEG/WebP image with Sarabun Bold, size, color, stroke, shadow, opacity, position, alignment, line spacing, and a background overlay; drag the text anywhere, color reading syllables (alternating palette or per-syllable highlights), apply style, color, and size presets or save your own (style only, in IndexedDB), and undo/redo with keyboard shortcuts; choose an aspect ratio (center crop) and export size, then export PNG/JPG or copy the image. A generated sample background is available for trying it out. Precise cropping and resizing go through Image Crop and the other image tools via Send to
 - Send to: pass a result from Remove Background, Image Crop, Image Resize, or Screenshot Beautifier to another image tool (for example Remove Background → Crop → Resize) as a lossless PNG, kept only in memory; Favicon Generator can receive images. Resize warns when a transparent image would be exported as JPEG
+- Paste images: every image tool loads an image pasted with Ctrl/Cmd+V (outside text fields) and warns when the clipboard holds no image
 
 ### Screen Simulator
 

@@ -24,9 +24,10 @@ import { ToolStatus } from '@/components/tool/tool-status'
 import { EmptyState, ToolPage, WorkspaceCanvas, workspaceCardClass } from '@/components/tool/workspace'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { CLIPBOARD_NOT_IMAGE_MESSAGE, isEditableTarget } from '@/features/images/clipboard'
 import { handoffValidationInput, toHandoffFile } from '@/features/images/handoff'
 import { copyBlobToClipboard, isClipboardImageCopySupported } from '@/features/screenshot-beautifier/export'
-import { extractImageFileFromClipboard, formatFileSize, validateScreenshotDimensions, validateScreenshotFile } from '@/features/screenshot-beautifier/image'
+import { formatFileSize, validateScreenshotDimensions, validateScreenshotFile } from '@/features/screenshot-beautifier/image'
 import { DEFAULT_KARAOKE_FORMAT, type KaraokeLetterCase, type KaraokeStyle, type KaraokeSyllableSeparator } from '@/features/thai-karaoke/formatter'
 import { commitHistory, createHistory, redoHistory, sealHistory, undoHistory, type History } from '@/features/thai-karaoke/history'
 import {
@@ -67,6 +68,7 @@ import {
 import { applyStyle, COLOR_PRESETS, pickStyle, SIZE_PRESETS, STYLE_PRESETS, type KaraokeStyleSettings } from '@/features/thai-karaoke/image-presets'
 import { canvasToBlob, createSampleBackground, loadKaraokeFont, renderKaraokeImage } from '@/features/thai-karaoke/image-render'
 import { deleteCustomPreset, listCustomPresets, MAX_PRESET_NAME_LENGTH, saveCustomPreset, type CustomPreset } from '@/features/thai-karaoke/preset-store'
+import { useImagePaste } from '@/hooks/use-image-paste'
 import { useImageHandoff } from '@/hooks/use-image-handoff'
 import { usePersistedInput } from '@/hooks/use-persisted-input'
 import { useSaveLocally } from '@/hooks/use-save-locally'
@@ -109,11 +111,6 @@ let sessionDraft: Doc | null = null
 
 let nextLineId = 1
 const makeLine = (thai = '', karaoke: string | null = null): KaraokeImageLine => ({ id: nextLineId++, thai, karaoke, highlights: [] })
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null
-  return element?.tagName === 'INPUT' || element?.tagName === 'TEXTAREA' || element?.tagName === 'SELECT' || Boolean(element?.isContentEditable)
-}
 
 function OptionGroup<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Array<{ id: T; label: string }>; onChange: (value: T) => void }) {
   return (
@@ -387,19 +384,14 @@ export function KaraokeImageMakerPage() {
     }
   }
 
-  // Paste an image, and keyboard shortcuts. Handlers are read through a ref so the listeners stay put.
-  const handlersRef = useRef({ handleFile, undo, redo, copyImage })
+  useImagePaste((file) => void handleFile(file), () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE))
+
+  // Keyboard shortcuts. Handlers are read through a ref so the listener stays put.
+  const handlersRef = useRef({ undo, redo, copyImage })
   useEffect(() => {
-    handlersRef.current = { handleFile, undo, redo, copyImage }
+    handlersRef.current = { undo, redo, copyImage }
   })
   useEffect(() => {
-    const onPaste = (event: ClipboardEvent) => {
-      if (isEditableTarget(event.target)) return
-      const file = extractImageFileFromClipboard(Array.from(event.clipboardData?.items ?? []))
-      if (!file) return
-      event.preventDefault()
-      void handlersRef.current.handleFile(file)
-    }
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || isEditableTarget(event.target)) return
       const key = event.key.toLowerCase()
@@ -414,12 +406,8 @@ export function KaraokeImageMakerPage() {
         void handlersRef.current.copyImage()
       }
     }
-    window.addEventListener('paste', onPaste)
     window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('paste', onPaste)
-      window.removeEventListener('keydown', onKeyDown)
-    }
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   // Dragging the text block on the preview (pointer) or nudging it with the arrow keys.
