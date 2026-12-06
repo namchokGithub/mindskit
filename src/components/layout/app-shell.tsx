@@ -1,4 +1,4 @@
-import { Menu, PanelLeftClose, PanelLeftOpen, Wrench } from "lucide-react";
+import { Menu, PanelLeft, Wrench } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 
@@ -128,11 +128,15 @@ export function AppShell() {
             type="button"
             variant="ghost"
             size="icon"
-            className="hidden lg:inline-flex"
-            aria-label={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
+            className={cn(
+              "hidden size-8 text-muted-foreground hover:text-foreground lg:inline-flex",
+              sidebarVisible && "bg-accent text-primary hover:text-primary",
+            )}
+            aria-label="Sidebar"
+            aria-pressed={sidebarVisible}
             title={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
             onClick={() => setSidebarVisible((visible) => !visible)}>
-            {sidebarVisible ? <PanelLeftClose /> : <PanelLeftOpen />}
+            <PanelLeft className="size-4" />
           </Button>
 
           <div className="ml-auto flex items-center gap-2">
