@@ -1,5 +1,5 @@
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { Scale, ShieldCheck } from "lucide-react";
+import { NotebookPen, Scale, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const GITHUB_PROFILE_URL = "https://github.com/namchokGithub/mheemindskit";
@@ -38,6 +38,12 @@ export function Footer() {
             />
             LinkedIn
           </a>
+          <Link
+            to="/journal"
+            className="flex items-center gap-1.5 transition-colors hover:text-foreground">
+            <NotebookPen className="size-3.5" />
+            Journal
+          </Link>
           <Link
             to="/privacy"
             className="flex items-center gap-1.5 transition-colors hover:text-foreground">

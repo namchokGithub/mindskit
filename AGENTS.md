@@ -52,6 +52,9 @@ sandbox.
   tokens and initialization. Keep theme IDs/defaults synchronized.
 - `public/_headers` and `public/_redirects`: host-level security policy and
   SPA fallback. Review CSP before introducing a new runtime resource.
+- `src/content/journal/`: MindsKit Journal articles (Markdown + YAML
+  frontmatter, validated by `tests/journal.test.ts`); covers in
+  `public/journal/<slug>/`. The Journal is not a tool catalog entry.
 - `tests/`: Node test runner unit tests for non-visual logic (SQL, JSON, JWT,
   images, CSP compatibility, tool catalog, and more).
 - `docs/ui-patterns.md`, `docs/animation.md`: current UI and motion rules.

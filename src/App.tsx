@@ -49,6 +49,12 @@ const KaraokeImageMakerPage = lazy(() =>
 const ThaiKaraokePage = lazy(() =>
   import('@/pages/thai-karaoke-page').then((module) => ({ default: module.ThaiKaraokePage })),
 )
+const JournalFeedPage = lazy(() =>
+  import('@/pages/journal-feed-page').then((module) => ({ default: module.JournalFeedPage })),
+)
+const JournalArticlePage = lazy(() =>
+  import('@/pages/journal-article-page').then((module) => ({ default: module.JournalArticlePage })),
+)
 const ScreenshotBeautifierPage = lazy(() =>
   import('@/pages/screenshot-beautifier-page').then((module) => ({ default: module.ScreenshotBeautifierPage })),
 )
@@ -152,6 +158,22 @@ export default function App() {
             element={
               <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
                 <ScreenSimulatorPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/journal"
+            element={
+              <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
+                <JournalFeedPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/journal/:slug"
+            element={
+              <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
+                <JournalArticlePage />
               </Suspense>
             }
           />
