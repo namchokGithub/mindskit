@@ -144,7 +144,7 @@ test('resolveExportPixelRatio downscales below 1x when the canvas itself exceeds
   assert.ok(12000 * ratio <= 4096 + 0.001)
 })
 
-import { extractImageFileFromClipboard, formatFileSize, validateScreenshotDimensions, validateScreenshotFile } from '../src/features/screenshot-beautifier/image.ts'
+import { formatFileSize, validateScreenshotDimensions, validateScreenshotFile } from '../src/features/screenshot-beautifier/image.ts'
 
 test('validateScreenshotFile accepts PNG/JPEG/WebP under the size limit', () => {
   assert.equal(validateScreenshotFile({ type: 'image/png', size: 1024 }), null)
@@ -155,19 +155,6 @@ test('validateScreenshotFile accepts PNG/JPEG/WebP under the size limit', () => 
 test('validateScreenshotDimensions rejects images over the safety limit', () => {
   assert.equal(validateScreenshotDimensions({ width: 500, height: 500 }), null)
   assert.equal(validateScreenshotDimensions({ width: 10_001, height: 500 }), 'Images must be 10,000 px or smaller on each side.')
-})
-
-test('extractImageFileFromClipboard returns the first image file, or null when none is present', () => {
-  const imageFile = new File(['x'], 'shot.png', { type: 'image/png' })
-  const withImage = [
-    { kind: 'string', type: 'text/plain', getAsFile: () => null },
-    { kind: 'file', type: 'image/png', getAsFile: () => imageFile },
-  ]
-  assert.equal(extractImageFileFromClipboard(withImage), imageFile)
-
-  const textOnly = [{ kind: 'string', type: 'text/plain', getAsFile: () => null }]
-  assert.equal(extractImageFileFromClipboard(textOnly), null)
-  assert.equal(extractImageFileFromClipboard([]), null)
 })
 
 test('formatFileSize renders bytes, KB, and MB', () => {

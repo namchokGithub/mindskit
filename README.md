@@ -11,8 +11,7 @@
 
 > A privacy-first developer toolbox that runs entirely in your browser.
 
-![Version](https://img.shields.io/badge/version-1.0.0-ad60fb?style=flat-square)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white&style=flat-square)](https://vite.dev/)
+![Version](https://img.shields.io/badge/version-1.5.0-ad60fb?style=flat-square) [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white&style=flat-square)](https://vite.dev/)
 
 MindsKit is a focused collection of tools for formatting data, transforming text, encoding values, and generating identifiers. Paste your content, process it locally, and copy the result—nothing is uploaded to a server.
 
@@ -73,14 +72,18 @@ CSV requires a header and preserves values as text, including leading zeros. Emp
 - Color Converter for HEX (with or without `#`), RGB, and HSL formats, plus a palette builder that extracts named `#RGB` / `#RRGGBB` colors and 6-digit codes without `#` from pasted text (common words such as add or facade are ignored) and lets you add, edit, reorder by dragging, and copy up to 20 colors
 - Date Formatter for common date-time formats and time zones
 - Roman Numeral Date Converter for Gregorian `YYYY-MM-DD` / `DD/MM/YYYY` dates and `DD/MM/YYYY` Roman numeral dates
+- Thai Karaoke Converter for Thai text to karaoke-style Latin readings (Standard RTGS or an easier Casual style, without tone marks), with letter case, syllable and word separators, per-word reading edits, copy, and `.txt` download; words outside the built-in dictionary are flagged for review
 
 ### Image tools
 
 - Image Resize & Convert for PNG, JPEG, and WebP: export one uploaded image at multiple pixel or percentage sizes, or convert it between formats, processed sequentially in the browser, with an individual download for every result. New images reset resize settings; entering pixel mode starts at the original image size, and Keep aspect ratio derives height from width
 - Favicon Generator: create a `favicon.ico` containing 16, 32, and 48 px icons from a PNG, JPEG, or WebP image
 - Image Crop with freeform and preset aspect ratios, exact crop size in pixels, output-size presets (social, screen/video, avatar/icon, print) or a custom output size, 90° rotation (the crop turns with the image), screen-oriented horizontal/vertical flips, free straightening up to ±45°, a rule-of-thirds grid, a live preview, and a full-size preview dialog; PNG/JPEG/WebP and similar up to 20 MiB and 10,000 px per side
-- Remove Background using an in-browser AI model, for PNG, JPEG, or WebP up to 20 MiB and 10,000 px per side
+- Remove Background using an in-browser AI model, for PNG, JPEG, or WebP up to 20 MiB and 10,000 px per side, with edge refinement (edge detail, softness, shift edge, feather, despill), a Restore/Erase brush with hardness, undo/redo, zoom and pan, and full-resolution PNG export
 - Screenshot Beautifier: compose a PNG/JPEG/WebP screenshot with a solid or gradient background, padding, radius, shadow, canvas-size preset, generic browser/device frame chrome, and perspective tilt, then export PNG/JPG at up to 2x resolution or copy the result to the clipboard
+- Karaoke Image Maker: place Thai lines and their karaoke readings (generated or typed, or sent from the Thai Karaoke Converter) on a PNG/JPEG/WebP image with Sarabun Bold, size, color, stroke, shadow, opacity, position, alignment, line spacing, and a background overlay; drag the text anywhere, color reading syllables (alternating palette or per-syllable highlights), apply style, color, and size presets or save your own (style only, in IndexedDB), and undo/redo with keyboard shortcuts; choose an aspect ratio (center crop) and export size, then export PNG/JPG or copy the image. A generated sample background is available for trying it out. Precise cropping and resizing go through Image Crop and the other image tools via Send to
+- Send to: pass a result from Remove Background, Image Crop, Image Resize, or Screenshot Beautifier to another image tool (for example Remove Background → Crop → Resize) as a lossless PNG, kept only in memory; Favicon Generator can receive images. Resize warns when a transparent image would be exported as JPEG
+- Paste images: every image tool loads an image pasted with Ctrl/Cmd+V (outside text fields) and warns when the clipboard holds no image
 
 ### Screen Simulator
 
@@ -91,9 +94,14 @@ One tool with tabs and a preview from 480p to 8K; full screen keeps the display 
 - Screensavers: bouncing DVD, flip clock, countdown, and stopwatch with laps (FlipClock.js cards in light or dark themes), quotes in English or Thai, no signal, Matrix rain mixing English, Thai, Chinese, Japanese, Korean, Portuguese, and Russian characters, and an on-screen QR code with a caption
 - White Noise: white, pink, or brown noise with volume, a stop timer, and animated TV static
 
-### Minecraft Guide
+### Game Toolkit
 
+- Minecraft Crafting Calculator (Java Edition 1.21.11 or 1.20.6): search items with icons, add several items with amounts, and get the merged raw-material list (with stack counts), crafts needed, leftovers, an expandable crafting tree, an interactive dependency graph (zoom, pan, collapse branches, highlight paths), and a material-flow (Sankey) diagram, with PNG/SVG export and a copyable material list. Covers crafting-table, furnace/blast furnace/smoker/campfire, stonecutter, and smithing recipes; choose a recipe when an item has several, pick alternative ingredients (such as the wood type), and subtract items you already own
 - Minecraft Tick Calculator: convert game ticks ↔ seconds ↔ minutes as you type (20 ticks per second), with redstone ticks (2 game ticks each) and reference tables for 1–100 ticks and 1 second–20 minutes (one Minecraft day = 24,000 ticks)
+
+## MindsKit Journal
+
+`/journal` publishes announcements, new tools, development progress, and the stories behind MindsKit, with a featured article, category and tag filters, search, and share links. Articles are Markdown files with YAML frontmatter in `src/content/journal/`; cover images live in `public/journal/<slug>/`. See `CONTEXT.md` for the frontmatter fields.
 
 ## Themes
 
@@ -122,6 +130,8 @@ All processing happens in the browser. Pasted text and generated values are not 
 - [remark-gfm](https://github.com/remarkjs/remark-gfm) for GitHub-flavored Markdown previews
 - [Motion](https://motion.dev/), [AutoAnimate](https://auto-animate.formkit.com/), and [dnd kit](https://dndkit.com/) for animations and drag-to-reorder
 - [FlipClock.js](https://flipclockjs.com/) for Screen Simulator flip cards
+- [React Flow](https://reactflow.dev/) (`@xyflow/react`) and [d3-sankey](https://github.com/d3/d3-sankey) for the Minecraft crafting graph and flow diagram
+- [minecraft-data](https://github.com/PrismarineJS/minecraft-data), [minecraft-assets](https://github.com/PrismarineJS/minecraft-assets), and [misode/mcmeta](https://github.com/misode/mcmeta) as build-time sources for Minecraft items, textures, recipes, and tags
 - [linkedom](https://github.com/WebReflection/linkedom) as a test-only `DOMParser` for XML tests in Node
 
 ## Getting started

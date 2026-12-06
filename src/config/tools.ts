@@ -2,6 +2,7 @@ import {
   AlignLeft,
   MonitorPlay,
   Pickaxe,
+  Hammer,
   AppWindow,
   Barcode,
   Binary,
@@ -29,6 +30,8 @@ import {
   GitCompareArrows,
   TextQuote,
   Languages,
+  MicVocal,
+  ImagePlay,
   Shuffle,
   Sparkles,
   SplitSquareHorizontal,
@@ -50,7 +53,7 @@ export const categories: CategoryDefinition[] = [
   { id: "converters", name: "Converters" },
   { id: "images", name: "Images" },
   { id: "screen", name: "Screen Simulator" },
-  { id: "minecraft", name: "Minecraft Guide" },
+  { id: "game-toolkit", name: "Game Toolkit" },
 ];
 
 export const tools: ToolDefinition[] = [
@@ -325,7 +328,8 @@ export const tools: ToolDefinition[] = [
   {
     id: "qr-code",
     name: "QR Code",
-    description: "Generate and customize a QR code with frames, shapes, and logos.",
+    description:
+      "Generate and customize a QR code with frames, shapes, and logos.",
     category: "generators",
     path: "/generators/qr-code",
     icon: QrCode,
@@ -446,6 +450,15 @@ export const tools: ToolDefinition[] = [
     path: "/converters/roman-numeral-date",
     icon: CalendarClock,
   },
+  {
+    id: "thai-karaoke",
+    name: "Thai Karaoke Converter",
+    description:
+      "Convert Thai text into karaoke-style Latin readings and correct uncertain words.",
+    category: "converters",
+    path: "/converters/thai-karaoke",
+    icon: MicVocal,
+  },
 
   // Images
   {
@@ -493,6 +506,15 @@ export const tools: ToolDefinition[] = [
     path: "/images/favicon-generator",
     icon: AppWindow,
   },
+  {
+    id: "karaoke-image-maker",
+    name: "Karaoke Image Maker",
+    description:
+      "Put Thai lyrics and karaoke readings on an image and export PNG or JPG in your browser.",
+    category: "images",
+    path: "/images/karaoke-image-maker",
+    icon: ImagePlay,
+  },
 
   // Screen Simulator
   {
@@ -503,17 +525,28 @@ export const tools: ToolDefinition[] = [
     category: "screen",
     path: "/screen-simulator",
     icon: MonitorPlay,
-    isNew: true,
   },
 
-  // Minecraft Guide
+  // Game Toolkit
   {
     id: "minecraft-tick-calculator",
     name: "Minecraft Tick Calculator",
-    description: "Convert Minecraft game ticks and redstone ticks to seconds and minutes, with reference tables.",
-    category: "minecraft",
+    description:
+      "Convert Minecraft game ticks and redstone ticks to seconds and minutes, with reference tables.",
+    category: "game-toolkit",
     path: "/minecraft/tick-calculator",
     icon: Pickaxe,
+    isNew: true,
+  },
+  {
+    id: "minecraft-crafting-calculator",
+    name: "Minecraft Crafting Calculator",
+    description:
+      "Pick items and amounts to get every raw material and the crafting tree for Minecraft 1.21.11.",
+    category: "game-toolkit",
+    path: "/minecraft/crafting-calculator",
+    icon: Hammer,
+    isNew: true,
   },
 ];
 

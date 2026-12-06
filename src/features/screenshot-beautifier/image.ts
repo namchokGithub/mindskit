@@ -16,16 +16,6 @@ export function validateScreenshotDimensions(size: { width: number; height: numb
   return null
 }
 
-export function extractImageFileFromClipboard(items: readonly Pick<DataTransferItem, 'kind' | 'type' | 'getAsFile'>[]): File | null {
-  for (const item of items) {
-    if (item.kind === 'file' && item.type.startsWith('image/')) {
-      const file = item.getAsFile()
-      if (file) return file
-    }
-  }
-  return null
-}
-
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`

@@ -1,4 +1,4 @@
-import { ChevronRight, ChevronsUpDown } from 'lucide-react'
+import { ChevronRight, ChevronsUpDown, NotebookPen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
@@ -82,6 +82,23 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           </Collapsible>
         )
       })}
+      <div className="mt-2 border-t border-sidebar-border pt-3">
+        <NavLink
+          to="/journal"
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-sm font-medium transition-colors',
+              isActive
+                ? 'sidebar-tool-active border-[color-mix(in_oklch,var(--primary)_24%,transparent)] text-primary-hover'
+                : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+            )
+          }
+        >
+          <NotebookPen className="size-4 shrink-0" />
+          <span className="truncate">Journal</span>
+        </NavLink>
+      </div>
     </nav>
   )
 }

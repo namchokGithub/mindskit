@@ -37,8 +37,23 @@ const QrCodePage = lazy(() =>
 const ReadmeBuilderPage = lazy(() =>
   import('@/pages/readme-builder-page').then((module) => ({ default: module.ReadmeBuilderPage })),
 )
+const MinecraftCraftingCalculatorPage = lazy(() =>
+  import('@/pages/minecraft-crafting-calculator-page').then((module) => ({ default: module.MinecraftCraftingCalculatorPage })),
+)
 const ScreenSimulatorPage = lazy(() =>
   import('@/pages/screen-simulator/screen-simulator-page').then((module) => ({ default: module.ScreenSimulatorPage })),
+)
+const KaraokeImageMakerPage = lazy(() =>
+  import('@/pages/karaoke-image-maker-page').then((module) => ({ default: module.KaraokeImageMakerPage })),
+)
+const ThaiKaraokePage = lazy(() =>
+  import('@/pages/thai-karaoke-page').then((module) => ({ default: module.ThaiKaraokePage })),
+)
+const JournalFeedPage = lazy(() =>
+  import('@/pages/journal-feed-page').then((module) => ({ default: module.JournalFeedPage })),
+)
+const JournalArticlePage = lazy(() =>
+  import('@/pages/journal-article-page').then((module) => ({ default: module.JournalArticlePage })),
 )
 const ScreenshotBeautifierPage = lazy(() =>
   import('@/pages/screenshot-beautifier-page').then((module) => ({ default: module.ScreenshotBeautifierPage })),
@@ -117,9 +132,11 @@ export default function App() {
           <Route path="/converters/color" element={<ColorConverterPage />} />
           <Route path="/converters/date-formatter" element={<DateFormatterPage />} />
           <Route path="/converters/roman-numeral-date" element={<RomanNumeralDatePage />} />
+          <Route path="/converters/thai-karaoke" element={<Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}><ThaiKaraokePage /></Suspense>} />
           <Route path="/images/crop" element={<ImageCropPage />} />
           <Route path="/images/resize" element={<ImageResizePage />} />
           <Route path="/images/favicon-generator" element={<FaviconGeneratorPage />} />
+          <Route path="/images/karaoke-image-maker" element={<Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}><KaraokeImageMakerPage /></Suspense>} />
           <Route
             path="/images/remove-background"
             element={
@@ -144,6 +161,22 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route
+            path="/journal"
+            element={
+              <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
+                <JournalFeedPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/journal/:slug"
+            element={
+              <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
+                <JournalArticlePage />
+              </Suspense>
+            }
+          />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/license" element={<LicensePage />} />
           {tools
@@ -152,6 +185,14 @@ export default function App() {
               <Route key={tool.id} path={tool.path} element={<ComingSoonPage tool={tool} />} />
             ))}
           <Route path="/minecraft/tick-calculator" element={<MinecraftTickCalculatorPage />} />
+          <Route
+            path="/minecraft/crafting-calculator"
+            element={
+              <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>
+                <MinecraftCraftingCalculatorPage />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

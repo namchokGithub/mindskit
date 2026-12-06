@@ -1,12 +1,19 @@
 import { Download, Eraser, ImagePlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { ReceivedImageNote } from '@/components/tool/send-to-image-tool'
 import { ToolPageHeader } from '@/components/tool/tool-page-header'
 import { ToolStatus } from '@/components/tool/tool-status'
 import { Button } from '@/components/ui/button'
 import { FAVICON_SIZES, buildFaviconIco, renderFaviconPng } from '@/features/images/favicon'
 import { MAX_IMAGE_DIMENSION, validateImageForResize, type ImageSize } from '@/features/images/resize'
+import { CLIPBOARD_NOT_IMAGE_MESSAGE } from '@/features/images/clipboard'
+import { handoffValidationInput } from '@/features/images/handoff'
+import { useImageHandoff } from '@/hooks/use-image-handoff'
+import { useImagePaste } from '@/hooks/use-image-paste'
 import { cn } from '@/lib/utils'
+
+const PAGE_PATH = '/images/favicon-generator'
 
 interface FaviconPreview {
   size: number
@@ -50,12 +57,13 @@ export function FaviconGeneratorPage() {
     if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current)
   }, [])
 
-  const handleFile = (nextFile: File) => {
-    const validationError = validateImageForResize(nextFile)
+  const handleFile = (nextFile: File, received = false) => {
+    const validationError = validateImageForResize(handoffValidationInput(nextFile, received))
     if (validationError) {
       setError(validationError)
       return
     }
+    dismissReceived()
     if (imageUrl) URL.revokeObjectURL(imageUrl)
     replacePreviews([])
     setFile(nextFile)
@@ -71,7 +79,11 @@ export function FaviconGeneratorPage() {
     setImageUrl('')
     setError('')
     setDownloaded(false)
+    dismissReceived()
   }
+
+  const { receivedFrom, dismiss: dismissReceived } = useImageHandoff(PAGE_PATH, (nextFile) => handleFile(nextFile, true))
+  useImagePaste(handleFile, () => setError(CLIPBOARD_NOT_IMAGE_MESSAGE), !busy)
 
   const renderPreviews = async (image: HTMLImageElement) => {
     const size: ImageSize = { width: image.naturalWidth, height: image.naturalHeight }
@@ -125,6 +137,7 @@ export function FaviconGeneratorPage() {
         <Button type="button" variant="outline" onClick={clear} disabled={!file || busy}><Eraser />Clear</Button>
       </div>
 
+      <ReceivedImageNote from={receivedFrom} onDismiss={dismissReceived} />
       <ToolStatus state={error ? 'invalid' : downloaded ? 'valid' : 'idle'} message={error || undefined} validLabel="favicon.ico downloaded" />
 
       {!file ? (
@@ -137,7 +150,7 @@ export function FaviconGeneratorPage() {
           className={cn('flex min-h-70 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card p-6 text-center shadow-sm transition-colors', isDraggingFile && 'border-primary bg-primary/5')}
         >
           <ImagePlus className="size-7 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">Drag and drop an image here, or click to browse.</span>
+          <span className="text-sm text-muted-foreground">Drag and drop, paste, or click to browse.</span>
           <span className="text-xs text-muted-foreground/80">PNG, JPEG, or WebP · up to 20 MiB · a square image of 512 px or larger works best</span>
         </button>
       ) : (
