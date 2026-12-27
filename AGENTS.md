@@ -128,10 +128,10 @@ existing legacy paths unless the change explicitly migrates them.
   create or update automated tests for UI-only work (visual styling, layout,
   presentation components, or page appearance). Change a UI test only when the
   user asks or a UI change also changes non-visual behavior.
-- **Running checks:** You may run only the test files you added or changed,
-  for example `node --test tests/<name>.test.ts`. Do not run `pnpm lint`,
-  `pnpm build`, `pnpm test:sql` (the full suite), or other build commands
-  unless the user explicitly requests it.
+- **Running checks:** You may run `pnpm lint`, `pnpm build`, `pnpm test:sql`
+  (the full suite), and individual test files such as
+  `node --test tests/<name>.test.ts` without asking. `pnpm build` needs
+  network access for the background-removal assets.
 - **Browser:** The user verifies browser flows, mobile navigation, and
   light/dark themes manually. Start the dev server or use browser automation
   only when the user asks for it.

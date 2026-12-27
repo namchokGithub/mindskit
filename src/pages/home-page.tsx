@@ -1,5 +1,5 @@
 import { ArrowRight, History, Search, SearchX, ShieldCheck } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useQuickActionsState } from '@/components/layout/quick-actions'
@@ -13,7 +13,11 @@ import type { ToolDefinition } from '@/types/tool'
 
 export function HomePage() {
   const { hash, key } = useLocation()
-  const [query, setQuery] = useState('')
+  // The filter belongs to one visit: any navigation (including a header category link to /#id) gives a new
+  // location key, which resets the filter so the target section is rendered before the scroll effect runs.
+  const [filter, setFilter] = useState({ query: '', key })
+  const query = filter.key === key ? filter.query : ''
+  const setQuery = (nextQuery: string) => setFilter({ query: nextQuery, key })
   const quickActions = useQuickActionsState()
 
   const matchingTools = useMemo(() => filterTools(tools, categories, query), [query])
@@ -26,21 +30,14 @@ export function HomePage() {
   const filtering = query.trim().length > 0
 
   // Scroll to the category named in the hash on mount and on every in-app hash navigation
-  // (the location key changes even when the same category link is clicked again). A category link
-  // clicked while filtering clears the filter first, so its section exists; each navigation scrolls once.
-  const scrolledKey = useRef<string | null>(null)
+  // (the location key changes even when the same category link is clicked again).
   useEffect(() => {
-    if (!hash || scrolledKey.current === key) return
-    if (filtering) {
-      setQuery('')
-      return
-    }
-    scrolledKey.current = key
+    if (!hash) return
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
     if (!target) return
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
-  }, [hash, key, filtering])
+  }, [hash, key])
 
   return (
     <div className="space-y-10">
