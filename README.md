@@ -103,7 +103,7 @@ One tool with tabs and a preview from 480p to 8K; full screen keeps the display 
 
 ## MindsKit Journal
 
-`/journal` publishes announcements, new tools, development progress, and the stories behind MindsKit, with a featured article, category and tag filters, search, and share links. Articles are Markdown files with YAML frontmatter in `src/content/journal/`; cover images live in `public/journal/<slug>/`. See `CONTEXT.md` for the frontmatter fields.
+`/journal` publishes announcements, new tools, development progress, and the stories behind MindsKit, with a featured article, category and tag filters, search, and share links. Articles have a reading progress bar, a table of contents with linkable sections, copyable code blocks, captioned figures, and a self-hosted Source Serif 4 body font; Home shows the latest article. Articles are Markdown files with YAML frontmatter in `src/content/journal/`; cover images live in `public/journal/<slug>/`. See `CONTEXT.md` for the frontmatter fields.
 
 ## Themes
 

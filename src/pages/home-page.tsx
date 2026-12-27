@@ -2,12 +2,14 @@ import { ArrowRight, History, Search, SearchX, ShieldCheck } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
+import { CompactArticleCard, JOURNAL_PATH } from '@/components/journal/journal-ui'
 import { useQuickActionsState } from '@/components/layout/quick-actions'
 import { EmptyState } from '@/components/tool/workspace'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { categories, tools } from '@/config/tools'
+import type { JournalEntry } from '@/features/journal/entries'
 import { filterTools } from '@/lib/tool-filter'
 import type { ToolDefinition } from '@/types/tool'
 
@@ -19,6 +21,7 @@ export function HomePage() {
   const query = filter.key === key ? filter.query : ''
   const setQuery = (nextQuery: string) => setFilter({ query: nextQuery, key })
   const quickActions = useQuickActionsState()
+  const [latestArticle, setLatestArticle] = useState<JournalEntry | null>(null)
 
   const matchingTools = useMemo(() => filterTools(tools, categories, query), [query])
   const visibleCategories = categories
@@ -28,6 +31,19 @@ export function HomePage() {
     .map((id) => tools.find((tool) => tool.id === id))
     .filter((tool): tool is ToolDefinition => Boolean(tool))
   const filtering = query.trim().length > 0
+
+  // Article bodies stay out of the main bundle: the Journal content chunk loads after Home renders.
+  useEffect(() => {
+    let active = true
+    import('@/features/journal/content')
+      .then(({ journalEntries }) => {
+        if (active) setLatestArticle(journalEntries.find((entry) => !entry.draft) ?? null)
+      })
+      .catch((error: unknown) => console.error('Could not load the latest Journal article.', error))
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Scroll to the category named in the hash on mount and on every in-app hash navigation
   // (the location key changes even when the same category link is clicked again).
@@ -130,6 +146,24 @@ export function HomePage() {
           </div>
         </section>
       ))}
+
+      {!filtering && latestArticle && (
+        <section aria-labelledby="latest-journal" className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="latest-journal" className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+              Latest from the Journal
+            </h2>
+            <Link
+              to={JOURNAL_PATH}
+              className="-mr-2 inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
+            >
+              View all<span className="sr-only"> Journal articles</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <CompactArticleCard entry={latestArticle} />
+        </section>
+      )}
     </div>
   )
 }

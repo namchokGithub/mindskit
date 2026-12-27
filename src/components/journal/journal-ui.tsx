@@ -23,7 +23,7 @@ export function journalFilterPath(filter: { category?: string; tag?: string }) {
 /** Small-caps category label, optionally prefixed with "Featured". */
 export function JournalEyebrow({ entry, featured = false, className }: { entry: JournalEntry; featured?: boolean; className?: string }) {
   return (
-    <p className={cn('text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase', className)}>
+    <p className={cn('text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase', className)}>
       {featured && <span className="text-primary">Featured · </span>}
       {journalCategoryName(entry.category)}
     </p>
@@ -91,6 +91,21 @@ export function ArticleCard({ entry, headingLevel = 'h2' }: { entry: JournalEntr
         <Heading className="text-base font-semibold tracking-tight text-balance text-foreground">{entry.title}</Heading>
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{entry.excerpt}</p>
         <JournalMeta entry={entry} className="mt-auto pt-2" />
+      </div>
+    </Link>
+  )
+}
+
+/** Compact card with a thumbnail beside the text on wider screens (Home's latest article). */
+export function CompactArticleCard({ entry }: { entry: JournalEntry }) {
+  return (
+    <Link to={journalArticlePath(entry.slug)} className={cn(cardLinkClass, 'sm:flex-row')}>
+      <Cover entry={entry} className="aspect-[16/9] w-full border-b border-border sm:w-56 sm:shrink-0 sm:border-r sm:border-b-0 md:w-64" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:justify-center sm:p-5">
+        <JournalEyebrow entry={entry} />
+        <h3 className="text-base font-semibold tracking-tight text-balance text-foreground">{entry.title}</h3>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{entry.excerpt}</p>
+        <JournalMeta entry={entry} className="pt-1" />
       </div>
     </Link>
   )

@@ -54,7 +54,8 @@ sandbox.
   SPA fallback. Review CSP before introducing a new runtime resource.
 - `src/content/journal/`: MindsKit Journal articles (Markdown + YAML
   frontmatter, validated by `tests/journal.test.ts`); covers in
-  `public/journal/<slug>/`. The Journal is not a tool catalog entry.
+  `public/journal/<slug>/`; the self-hosted article font is in
+  `public/fonts/source-serif-4/`. The Journal is not a tool catalog entry.
 - `tests/`: Node test runner unit tests for non-visual logic (SQL, JSON, JWT,
   images, CSP compatibility, tool catalog, and more).
 - `docs/ui-patterns.md`, `docs/animation.md`: current UI and motion rules.

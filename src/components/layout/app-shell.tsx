@@ -76,7 +76,7 @@ export function AppShell() {
     pathname === "/images/screenshot-beautifier";
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col overflow-x-hidden bg-background">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-background">
       <a
         href="#main-content"
         onClick={(event) => {
@@ -194,7 +194,7 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col overflow-visible px-4 pt-18 pb-4 sm:px-6 sm:pt-20 sm:pb-6 lg:overflow-x-hidden lg:p-6 outline-none">
+          className="flex min-w-0 flex-1 flex-col overflow-visible px-4 pt-18 pb-4 sm:px-6 sm:pt-20 sm:pb-6 lg:overflow-x-clip lg:p-6 outline-none">
           <div
             className={
               isConstrainedPage
