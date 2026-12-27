@@ -54,7 +54,8 @@ sandbox.
   SPA fallback. Review CSP before introducing a new runtime resource.
 - `src/content/journal/`: MindsKit Journal articles (Markdown + YAML
   frontmatter, validated by `tests/journal.test.ts`); covers in
-  `public/journal/<slug>/`. The Journal is not a tool catalog entry.
+  `public/journal/<slug>/`; the self-hosted article font is in
+  `public/fonts/source-serif-4/`. The Journal is not a tool catalog entry.
 - `tests/`: Node test runner unit tests for non-visual logic (SQL, JSON, JWT,
   images, CSP compatibility, tool catalog, and more).
 - `docs/ui-patterns.md`, `docs/animation.md`: current UI and motion rules.
@@ -87,8 +88,11 @@ existing legacy paths unless the change explicitly migrates them.
   purge of every historical key.
 - Never persist JWT tokens/secrets or generated passwords. Keep those values
   in component memory, as the existing tools do.
-- Image handoffs between image tools are in-memory PNGs. Do not write handed-off
-  images to `localStorage`, IndexedDB, or other persistent storage.
+- Image handoffs between image tools are in-memory PNGs. "Send to" opens the
+  target in a new tab and passes the image over a same-origin
+  `BroadcastChannel` (`src/features/images/handoff-channel.ts`). Do not write
+  handed-off images to `localStorage`, `sessionStorage`, IndexedDB, the URL,
+  or other persistent storage.
 - JWT decoding does not prove authenticity. SQL Parameters Preview is for
   local debugging and must not be described as safe query substitution.
 - Preserve dialect-aware SQL escaping and validation; do not replace it with
@@ -128,10 +132,10 @@ existing legacy paths unless the change explicitly migrates them.
   create or update automated tests for UI-only work (visual styling, layout,
   presentation components, or page appearance). Change a UI test only when the
   user asks or a UI change also changes non-visual behavior.
-- **Running checks:** You may run only the test files you added or changed,
-  for example `node --test tests/<name>.test.ts`. Do not run `pnpm lint`,
-  `pnpm build`, `pnpm test:sql` (the full suite), or other build commands
-  unless the user explicitly requests it.
+- **Running checks:** You may run `pnpm lint`, `pnpm build`, `pnpm test:sql`
+  (the full suite), and individual test files such as
+  `node --test tests/<name>.test.ts` without asking. `pnpm build` needs
+  network access for the background-removal assets.
 - **Browser:** The user verifies browser flows, mobile navigation, and
   light/dark themes manually. Start the dev server or use browser automation
   only when the user asks for it.

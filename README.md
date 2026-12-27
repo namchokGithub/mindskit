@@ -15,6 +15,8 @@
 
 MindsKit is a focused collection of tools for formatting data, transforming text, encoding values, and generating identifiers. Paste your content, process it locally, and copy the result—nothing is uploaded to a server.
 
+Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to search tools, pinned tools, and recent tools.
+
 ## Available tools
 
 ### Formatters
@@ -82,7 +84,7 @@ CSV requires a header and preserves values as text, including leading zeros. Emp
 - Remove Background using an in-browser AI model, for PNG, JPEG, or WebP up to 20 MiB and 10,000 px per side, with edge refinement (edge detail, softness, shift edge, feather, despill), a Restore/Erase brush with hardness, undo/redo, zoom and pan, and full-resolution PNG export
 - Screenshot Beautifier: compose a PNG/JPEG/WebP screenshot with a solid or gradient background, padding, radius, shadow, canvas-size preset, generic browser/device frame chrome, and perspective tilt, then export PNG/JPG at up to 2x resolution or copy the result to the clipboard
 - Karaoke Image Maker: place Thai lines and their karaoke readings (generated or typed, or sent from the Thai Karaoke Converter) on a PNG/JPEG/WebP image with Sarabun Bold, size, color, stroke, shadow, opacity, position, alignment, line spacing, and a background overlay; drag the text anywhere, color reading syllables (alternating palette or per-syllable highlights), apply style, color, and size presets or save your own (style only, in IndexedDB), and undo/redo with keyboard shortcuts; choose an aspect ratio (center crop) and export size, then export PNG/JPG or copy the image. A generated sample background is available for trying it out. Precise cropping and resizing go through Image Crop and the other image tools via Send to
-- Send to: pass a result from Remove Background, Image Crop, Image Resize, or Screenshot Beautifier to another image tool (for example Remove Background → Crop → Resize) as a lossless PNG, kept only in memory; Favicon Generator can receive images. Resize warns when a transparent image would be exported as JPEG
+- Send to: pass a result from Remove Background, Image Crop, Image Resize, or Screenshot Beautifier to another image tool in a new tab (for example Remove Background → Crop → Resize) as a lossless PNG, kept only in memory (the original tab must stay open until the new one loads); Favicon Generator can receive images. Resize warns when a transparent image would be exported as JPEG
 - Paste images: every image tool loads an image pasted with Ctrl/Cmd+V (outside text fields) and warns when the clipboard holds no image
 
 ### Screen Simulator
@@ -96,12 +98,12 @@ One tool with tabs and a preview from 480p to 8K; full screen keeps the display 
 
 ### Game Toolkit
 
-- Minecraft Crafting Calculator (Java Edition 1.21.11 or 1.20.6): search items with icons, add several items with amounts, and get the merged raw-material list (with stack counts), crafts needed, leftovers, an expandable crafting tree, an interactive dependency graph (zoom, pan, collapse branches, highlight paths), and a material-flow (Sankey) diagram, with PNG/SVG export and a copyable material list. Covers crafting-table, furnace/blast furnace/smoker/campfire, stonecutter, and smithing recipes; choose a recipe when an item has several, pick alternative ingredients (such as the wood type), and subtract items you already own
+- Minecraft Crafting Calculator (Java Edition 1.21.11 or 1.20.6): search items with icons, add several items with amounts, and get the merged raw-material list (with stack counts), crafts needed, leftovers, a Recipes view that shows each step as its 3×3 crafting table, furnace, stonecutter, or smithing layout in crafting order, an expandable crafting tree, an interactive dependency graph (zoom, pan, collapse branches, highlight paths), and a material-flow (Sankey) diagram, with PNG/SVG export and a copyable material list. Covers crafting-table, furnace/blast furnace/smoker/campfire, stonecutter, and smithing recipes; choose a recipe when an item has several, pick alternative ingredients (such as the wood type), and subtract items you already own
 - Minecraft Tick Calculator: convert game ticks ↔ seconds ↔ minutes as you type (20 ticks per second), with redstone ticks (2 game ticks each) and reference tables for 1–100 ticks and 1 second–20 minutes (one Minecraft day = 24,000 ticks)
 
 ## MindsKit Journal
 
-`/journal` publishes announcements, new tools, development progress, and the stories behind MindsKit, with a featured article, category and tag filters, search, and share links. Articles are Markdown files with YAML frontmatter in `src/content/journal/`; cover images live in `public/journal/<slug>/`. See `CONTEXT.md` for the frontmatter fields.
+`/journal` publishes announcements, new tools, development progress, and the stories behind MindsKit, with a featured article, category and tag filters, search, and share links. Articles have a reading progress bar, a table of contents with linkable sections, copyable code blocks, captioned figures, and a self-hosted Source Serif 4 body font; Home shows the latest article. Articles are Markdown files with YAML frontmatter in `src/content/journal/`; cover images live in `public/journal/<slug>/`. See `CONTEXT.md` for the frontmatter fields.
 
 ## Themes
 

@@ -11,7 +11,7 @@ import { filterJournal, pickFeatured } from '@/features/journal/entries'
 import { cn } from '@/lib/utils'
 
 const chipClass =
-  'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+  'inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
 
 export function JournalFeedPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -44,7 +44,7 @@ export function JournalFeedPage() {
   return (
     <ToolPage className="mx-auto w-full max-w-[1120px] gap-6 lg:h-auto">
       <header className="flex flex-col items-center gap-2 pt-2 text-center sm:pt-6">
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">The story behind the tools</p>
+        <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">The story behind the tools</p>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">MindsKit Journal</h1>
         <p className="max-w-xl text-sm text-pretty text-muted-foreground sm:text-base">Updates, ideas, and stories behind the tools we build.</p>
       </header>
@@ -74,7 +74,7 @@ export function JournalFeedPage() {
                   onClick={() => updateParams({ category: item.id })}
                   className={cn(
                     chipClass,
-                    active ? 'border-primary bg-primary text-white' : 'border-border bg-card text-muted-foreground hover:border-ring/50 hover:text-foreground',
+                    active ? 'border-primary-strong bg-primary-strong text-primary-strong-foreground' : 'border-border bg-card text-muted-foreground hover:border-ring/50 hover:text-foreground',
                   )}
                 >
                   {item.name}
@@ -95,6 +95,11 @@ export function JournalFeedPage() {
           </div>
         )}
       </div>
+
+      {/* Always mounted so screen readers announce count changes; visible only while filtering. */}
+      <p role="status" className="text-sm text-muted-foreground empty:sr-only">
+        {isFiltering ? `${results.length} ${results.length === 1 ? 'article' : 'articles'}` : ''}
+      </p>
 
       {featured && <FeaturedArticle entry={featured} />}
 

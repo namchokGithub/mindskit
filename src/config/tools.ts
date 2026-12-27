@@ -536,7 +536,6 @@ export const tools: ToolDefinition[] = [
     category: "game-toolkit",
     path: "/minecraft/tick-calculator",
     icon: Pickaxe,
-    isNew: true,
   },
   {
     id: "minecraft-crafting-calculator",

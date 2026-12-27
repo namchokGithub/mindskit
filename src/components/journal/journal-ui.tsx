@@ -1,7 +1,18 @@
-import { ArrowRight } from 'lucide-react'
+import {
+  ArrowRight,
+  CodeXml,
+  Flag,
+  Lightbulb,
+  type LucideIcon,
+  Map as MapIcon,
+  Megaphone,
+  NotebookPen,
+  Sparkles,
+  Users,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { journalCategoryName } from '@/features/journal/categories'
+import { journalCategoryName, type JournalCategoryId } from '@/features/journal/categories'
 import { formatJournalDate, type JournalEntry } from '@/features/journal/entries'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +34,7 @@ export function journalFilterPath(filter: { category?: string; tag?: string }) {
 /** Small-caps category label, optionally prefixed with "Featured". */
 export function JournalEyebrow({ entry, featured = false, className }: { entry: JournalEntry; featured?: boolean; className?: string }) {
   return (
-    <p className={cn('text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase', className)}>
+    <p className={cn('text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase', className)}>
       {featured && <span className="text-primary">Featured · </span>}
       {journalCategoryName(entry.category)}
     </p>
@@ -41,10 +52,57 @@ export function JournalMeta({ entry, className }: { entry: JournalEntry; classNa
   )
 }
 
+/** Icon and glow position per category for generated covers (the glow position varies so neighbours differ). */
+const CATEGORY_COVERS: Record<JournalCategoryId, { icon: LucideIcon; glow: string }> = {
+  announcements: { icon: Megaphone, glow: '18% 22%' },
+  'new-tools': { icon: Sparkles, glow: '82% 20%' },
+  development: { icon: CodeXml, glow: '20% 80%' },
+  'behind-the-scenes': { icon: Lightbulb, glow: '80% 78%' },
+  roadmap: { icon: MapIcon, glow: '50% 15%' },
+  milestones: { icon: Flag, glow: '15% 50%' },
+  community: { icon: Users, glow: '85% 50%' },
+  'personal-notes': { icon: NotebookPen, glow: '50% 85%' },
+}
+
+/**
+ * Cover for articles without a `cover` image: theme-colored grid, a soft glow, and the category icon.
+ * Built from theme tokens, so it follows the active theme; decorative (the card already names the category).
+ * Sizes scale with the card width through container query units.
+ */
+function CategoryCover({ category, className }: { category: JournalCategoryId; className?: string }) {
+  const { icon: Icon, glow } = CATEGORY_COVERS[category]
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('@container relative overflow-hidden bg-[color-mix(in_oklch,var(--primary)_10%,var(--card))]', className)}
+    >
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `radial-gradient(circle at ${glow}, color-mix(in oklch, var(--primary) 28%, transparent), transparent 55%), radial-gradient(circle at 100% 100%, color-mix(in oklch, var(--brand-secondary) 16%, transparent), transparent 50%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, color-mix(in oklch, var(--primary) 14%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklch, var(--primary) 14%, transparent) 1px, transparent 1px)',
+          backgroundSize: '6cqw 6cqw',
+        }}
+      />
+      <Icon
+        className="absolute -right-[4cqw] -bottom-[8cqw] size-[46cqw] -rotate-12 text-primary opacity-[0.07]"
+        strokeWidth={1.25}
+      />
+      <div className="absolute top-1/2 left-1/2 flex size-[clamp(3.25rem,18cqw,7.5rem)] -translate-1/2 items-center justify-center rounded-[22%] border border-[color-mix(in_oklch,var(--primary)_30%,var(--border))] bg-card/80 text-primary shadow-[0_18px_40px_-18px_var(--primary)] backdrop-blur-sm">
+        <Icon className="size-1/2" strokeWidth={1.5} />
+      </div>
+    </div>
+  )
+}
+
 function Cover({ entry, eager = false, className }: { entry: JournalEntry; eager?: boolean; className?: string }) {
-  if (!entry.cover) {
-    return <div aria-hidden="true" className={cn('bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_22%,var(--muted)),color-mix(in_oklch,var(--brand-secondary)_18%,var(--muted)))]', className)} />
-  }
+  if (!entry.cover) return <CategoryCover category={entry.category} className={className} />
   return (
     <img
       src={entry.cover}
@@ -91,6 +149,21 @@ export function ArticleCard({ entry, headingLevel = 'h2' }: { entry: JournalEntr
         <Heading className="text-base font-semibold tracking-tight text-balance text-foreground">{entry.title}</Heading>
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{entry.excerpt}</p>
         <JournalMeta entry={entry} className="mt-auto pt-2" />
+      </div>
+    </Link>
+  )
+}
+
+/** Compact card with a thumbnail beside the text on wider screens (Home's latest article). */
+export function CompactArticleCard({ entry }: { entry: JournalEntry }) {
+  return (
+    <Link to={journalArticlePath(entry.slug)} className={cn(cardLinkClass, 'sm:flex-row')}>
+      <Cover entry={entry} className="aspect-[16/9] w-full border-b border-border sm:w-56 sm:shrink-0 sm:border-r sm:border-b-0 md:w-64" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:justify-center sm:p-5">
+        <JournalEyebrow entry={entry} />
+        <h3 className="text-base font-semibold tracking-tight text-balance text-foreground">{entry.title}</h3>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{entry.excerpt}</p>
+        <JournalMeta entry={entry} className="pt-1" />
       </div>
     </Link>
   )

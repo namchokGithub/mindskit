@@ -4,8 +4,6 @@ date: 2026-12-07
 category: announcements
 tags: [roadmap, journal]
 excerpt: Why MindsKit exists, what the Journal is for, and where the toolbox is heading next.
-cover: /journal/the-future-of-mindskit/cover.svg
-coverAlt: Abstract violet and cyan gradient with outlined cards
 featured: true
 ---
 
