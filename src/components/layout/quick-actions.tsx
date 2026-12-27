@@ -61,6 +61,9 @@ function updateQuickActions(update: (previous: QuickActionsState) => QuickAction
   window.dispatchEvent(new Event(QUICK_ACTIONS_UPDATED_EVENT))
 }
 
+// Shown in the header button's tooltip; the shortcut itself accepts both Cmd and Ctrl everywhere.
+const SEARCH_SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'
+
 function getTool(id: string): ToolDefinition | undefined {
   return tools.find((tool) => tool.id === id)
 }
@@ -85,6 +88,19 @@ export function QuickActions({ variant = 'floating' }: { variant?: 'sidebar' | '
       usage: { ...previous.usage, [tool.id]: (previous.usage[tool.id] ?? 0) + 1 },
     }))
   }, [location.pathname])
+
+  useEffect(() => {
+    // Only the header instance owns Cmd/Ctrl+K, so one popover opens. Works inside editors too, like a command palette.
+    if (!header) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      setOpen(!open)
+      if (open) setQuery('')
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [header, open])
 
   const favorites = state.favorites.map(getTool).filter((tool): tool is ToolDefinition => Boolean(tool))
   const recent = state.recent.map(getTool).filter((tool): tool is ToolDefinition => Boolean(tool))
@@ -119,7 +135,7 @@ export function QuickActions({ variant = 'floating' }: { variant?: 'sidebar' | '
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button type="button" size={sidebar ? 'sm' : header ? 'icon' : 'icon-lg'} variant={sidebar ? 'outline' : header ? 'ghost' : 'default'} aria-label="Search tools" className={sidebar ? 'w-full justify-start' : header ? 'size-8' : 'fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] left-4 z-50 size-12 rounded-full shadow-[0_16px_28px_-14px_var(--primary)] sm:bottom-20 sm:left-6'}>
+        <Button type="button" size={sidebar ? 'sm' : header ? 'icon' : 'icon-lg'} variant={sidebar ? 'outline' : header ? 'ghost' : 'default'} aria-label="Search tools" aria-keyshortcuts={header ? 'Meta+K Control+K' : undefined} title={header ? `Search tools (${SEARCH_SHORTCUT_LABEL})` : undefined} className={sidebar ? 'w-full justify-start' : header ? 'size-8' : 'fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] left-4 z-50 size-12 rounded-full shadow-[0_16px_28px_-14px_var(--primary)] sm:bottom-20 sm:left-6'}>
           {sidebar ? <Search /> : header ? <Search className="size-4" /> : <MessageCircleMore className="size-5" />}
           {sidebar && 'Search tools…'}
         </Button>

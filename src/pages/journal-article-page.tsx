@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { journalCategoryName } from '@/features/journal/categories'
 import { findJournalEntry, journalEntries } from '@/features/journal/content'
 import { adjacentEntries, relatedEntries, type JournalEntry } from '@/features/journal/entries'
+import { withAppTitle } from '@/lib/page-title'
 
 function BackToJournal() {
   return (
@@ -47,6 +48,11 @@ export function JournalArticlePage() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [slug])
+
+  const title = withAppTitle(entry?.title ?? 'Article not found')
+  useEffect(() => {
+    document.title = title
+  }, [title])
 
   if (!entry) {
     return (

@@ -15,6 +15,8 @@
 
 MindsKit is a focused collection of tools for formatting data, transforming text, encoding values, and generating identifiers. Paste your content, process it locally, and copy the result—nothing is uploaded to a server.
 
+Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to search tools, pinned tools, and recent tools.
+
 ## Available tools
 
 ### Formatters

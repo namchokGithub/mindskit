@@ -23,6 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { pageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 
 export function AppShell() {
@@ -37,6 +38,12 @@ export function AppShell() {
     return () =>
       window.removeEventListener(QUICK_ACTIONS_UPDATED_EVENT, syncQuickActions);
   }, []);
+
+  useEffect(() => {
+    // Journal articles return null and set their own title.
+    const title = pageTitle(pathname, tools);
+    if (title) document.title = title;
+  }, [pathname]);
 
   const topCategories = useMemo(() => {
     const usageByCategory = new Map(
@@ -70,6 +77,16 @@ export function AppShell() {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-hidden bg-background">
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          // Move focus without adding a hash to the router location.
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:outline-none focus:ring-3 focus:ring-ring/50">
+        Skip to main content
+      </a>
       <div
         aria-hidden="true"
         className="app-gradient-bg pointer-events-none fixed inset-0 -z-10"
@@ -157,11 +174,8 @@ export function AppShell() {
                   <span className="truncate">{favoriteTool.name}</span>
                 </Link>
               )}
-              <QuickActions variant="header" />
             </div>
-            <div className="xl:hidden">
-              <QuickActions variant="header" />
-            </div>
+            <QuickActions variant="header" />
             <ThemeSelector />
           </div>
         </div>
@@ -177,7 +191,10 @@ export function AppShell() {
           <QuickActions variant="sidebar" />
           <SidebarNav />
         </aside>
-        <main className="flex min-w-0 flex-1 flex-col overflow-visible px-4 pt-18 pb-4 sm:px-6 sm:pt-20 sm:pb-6 lg:overflow-x-hidden lg:p-6">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex min-w-0 flex-1 flex-col overflow-visible px-4 pt-18 pb-4 sm:px-6 sm:pt-20 sm:pb-6 lg:overflow-x-hidden lg:p-6 outline-none">
           <div
             className={
               isConstrainedPage
