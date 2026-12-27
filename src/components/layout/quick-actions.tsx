@@ -64,6 +64,11 @@ function updateQuickActions(update: (previous: QuickActionsState) => QuickAction
 // Shown in the header button's tooltip; the shortcut itself accepts both Cmd and Ctrl everywhere.
 const SEARCH_SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'
 
+/** Pinned, recent, and usage data shared with every Quick Actions instance (re-renders on change). */
+export function useQuickActionsState(): QuickActionsState {
+  return useSyncExternalStore(subscribeQuickActions, getQuickActionsSnapshot)
+}
+
 function getTool(id: string): ToolDefinition | undefined {
   return tools.find((tool) => tool.id === id)
 }
@@ -74,7 +79,7 @@ export function QuickActions({ variant = 'floating' }: { variant?: 'sidebar' | '
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const state = useSyncExternalStore(subscribeQuickActions, getQuickActionsSnapshot)
+  const state = useQuickActionsState()
 
   useEffect(() => {
     // Every mounted instance runs this effect; the module-level guard records each visit once.

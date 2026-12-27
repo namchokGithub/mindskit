@@ -4,23 +4,17 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { tools } from '@/config/tools'
+import { categories, tools } from '@/config/tools'
+import { filterTools } from '@/lib/tool-filter'
 
 export function NotFoundPage() {
   const { pathname } = useLocation()
   const [query, setQuery] = useState('')
 
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return []
-    return tools
-      .filter(
-        (tool) =>
-          tool.name.toLowerCase().includes(normalized) ||
-          tool.description.toLowerCase().includes(normalized),
-      )
-      .slice(0, 8)
-  }, [query])
+  const results = useMemo(
+    () => (query.trim() ? filterTools(tools, categories, query).slice(0, 8) : []),
+    [query],
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 py-6">
