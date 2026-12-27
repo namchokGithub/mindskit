@@ -4,8 +4,6 @@ date: 2026-11-02
 category: behind-the-scenes
 tags: [privacy, architecture]
 excerpt: The reasoning behind building MindsKit without a backend, and what that means for the tools.
-cover: /journal/why-everything-stays-in-your-browser/cover.svg
-coverAlt: Abstract blue and green gradient with outlined cards
 ---
 
 People paste all kinds of things into developer tools: API responses, JWTs, SQL with real table names, screenshots of internal dashboards. I did not want any of that to leave the browser.

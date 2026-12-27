@@ -4,8 +4,8 @@ date: 2026-11-28
 category: new-tools
 tags: [images, thai, karaoke]
 excerpt: Place Thai lines and their karaoke readings on an image, style them, and export a ready-to-share picture.
-cover: /journal/introducing-karaoke-image-maker/cover.svg
-coverAlt: Abstract amber and pink gradient with outlined cards
+cover: /journal/introducing-karaoke-image-maker/cover.webp
+coverAlt: Karaoke Image Maker showing Thai lyrics with karaoke readings in a neon style over a sunset image
 ---
 
 Karaoke Image Maker turns Thai text and its romanized reading into an image you can share. It pairs with the Thai Karaoke Converter: convert your lines there, then send them straight to the image maker.
