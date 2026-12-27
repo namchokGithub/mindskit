@@ -87,8 +87,11 @@ existing legacy paths unless the change explicitly migrates them.
   purge of every historical key.
 - Never persist JWT tokens/secrets or generated passwords. Keep those values
   in component memory, as the existing tools do.
-- Image handoffs between image tools are in-memory PNGs. Do not write handed-off
-  images to `localStorage`, IndexedDB, or other persistent storage.
+- Image handoffs between image tools are in-memory PNGs. "Send to" opens the
+  target in a new tab and passes the image over a same-origin
+  `BroadcastChannel` (`src/features/images/handoff-channel.ts`). Do not write
+  handed-off images to `localStorage`, `sessionStorage`, IndexedDB, the URL,
+  or other persistent storage.
 - JWT decoding does not prove authenticity. SQL Parameters Preview is for
   local debugging and must not be described as safe query substitution.
 - Preserve dialect-aware SQL escaping and validation; do not replace it with
