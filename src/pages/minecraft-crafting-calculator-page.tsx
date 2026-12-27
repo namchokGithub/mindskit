@@ -14,6 +14,7 @@ import {
   formatStacks,
   isCraftable,
   planCrafting,
+  recipeCards,
   usableRecipes,
   type CraftNode,
   type CraftRequest,
@@ -23,6 +24,8 @@ import {
 import { usePersistedInput } from '@/hooks/use-persisted-input'
 import { useSaveLocally } from '@/hooks/use-save-locally'
 import { cn } from '@/lib/utils'
+import { ItemIcon } from '@/pages/minecraft-crafting/item-icon'
+import { RecipesView } from '@/pages/minecraft-crafting/recipes-view'
 
 const CraftGraphView = lazy(() => import('@/pages/minecraft-crafting/graph-view').then((module) => ({ default: module.CraftGraphView })))
 const CraftSankeyView = lazy(() => import('@/pages/minecraft-crafting/sankey-view').then((module) => ({ default: module.CraftSankeyView })))
@@ -30,9 +33,10 @@ const CraftSankeyView = lazy(() => import('@/pages/minecraft-crafting/sankey-vie
 const VERSIONS = ['1.21.11', '1.20.6'] as const
 type Version = (typeof VERSIONS)[number]
 const MAX_QUANTITY = 1_000_000
-type View = 'materials' | 'tree' | 'graph' | 'sankey'
+type View = 'materials' | 'recipes' | 'tree' | 'graph' | 'sankey'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'materials', label: 'Material list' },
+  { id: 'recipes', label: 'Recipes' },
   { id: 'tree', label: 'Crafting tree' },
   { id: 'graph', label: 'Graph' },
   { id: 'sankey', label: 'Flow' },
@@ -66,10 +70,6 @@ function parseState(value: string): CalculatorState {
   }
 }
 
-function ItemIcon({ item, size = 24 }: { item: McItem | undefined; size?: number }) {
-  if (!item?.texture) return <Package aria-hidden="true" className="shrink-0 text-muted-foreground" style={{ width: size, height: size }} />
-  return <img src={`/data/minecraft/textures/${item.texture}`} alt="" width={size} height={size} loading="lazy" className="shrink-0 [image-rendering:pixelated]" />
-}
 
 function useIsDarkTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -158,6 +158,7 @@ export function MinecraftCraftingCalculatorPage() {
 
   const requests = useMemo(() => state.requests.filter((request) => itemByName.has(request.name)), [state.requests, itemByName])
   const plan = useMemo(() => (index && requests.length ? planCrafting(requests, index, state) : null), [index, requests, state])
+  const cards = useMemo(() => (plan && index ? recipeCards(plan, index, state) : []), [plan, index, state])
   const displayName = (name: string) => itemByName.get(name)?.displayName ?? name
 
   const addItem = (name: string) => {
@@ -343,6 +344,8 @@ export function MinecraftCraftingCalculatorPage() {
               {plan.leftovers.length > 0 && <p className="text-xs text-muted-foreground">Left over after crafting: {plan.leftovers.map((entry) => `${entry.quantity} ${displayName(entry.name)}`).join(', ')}</p>}
               <p className="text-xs text-muted-foreground">Furnace, smoker, and campfire fuel is not included.</p>
             </div>
+          ) : view === 'recipes' ? (
+            <RecipesView cards={cards} itemByName={itemByName} displayName={displayName} />
           ) : view === 'tree' ? (
             <ul className="animate-in fade-in duration-200 motion-reduce:animate-none">{plan.tree.map((node) => <TreeNode key={node.name} node={node} itemByName={itemByName} depth={0} />)}</ul>
           ) : (

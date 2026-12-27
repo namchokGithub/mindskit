@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { chosenOption, createIndex, formatMaterialList, formatStacks, isCraftable, mergeRequests, planCrafting, usableRecipes, type McDataset, type McRecipe } from '../src/features/minecraft/crafting.ts'
+import { chosenOption, createIndex, formatMaterialList, formatStacks, isCraftable, mergeRequests, planCrafting, recipeCards, usableRecipes, type McDataset, type McRecipe } from '../src/features/minecraft/crafting.ts'
 import { buildCraftGraph, connectedItems } from '../src/features/minecraft/graph.ts'
 
 const item = (name: string, stackSize = 64) => ({ name, displayName: name, stackSize, texture: null })
@@ -104,5 +104,51 @@ test('plans real recipes from both generated datasets', () => {
     assert.deepEqual(planCrafting([{ name: 'iron_block', quantity: 1 }], real).materials, [{ name: 'raw_iron', quantity: 9 }], version)
     assert.deepEqual(planCrafting([{ name: 'furnace', quantity: 1 }], real).materials, [{ name: 'cobblestone', quantity: 8 }], version)
     assert.equal(isCraftable('wheat', real), false, version)
+  }
+})
+
+test('recipe cards lay out each step in crafting order with the chosen ingredients', () => {
+  const gridded: McDataset = {
+    ...fixture,
+    recipes: fixture.recipes.map((entry) =>
+      entry.id === 'torch' ? { ...entry, shaped: true, grid: '0..1.....' } : entry.id === 'crafting_table' ? { ...entry, shaped: true, grid: '00.00....' } : entry,
+    ),
+  }
+  const gIndex = createIndex(gridded)
+  const plan = planCrafting([{ name: 'torch', quantity: 4 }, { name: 'crafting_table', quantity: 1 }], gIndex, { ingredientChoices: { '#planks': 'birch_planks' } })
+  const cards = recipeCards(plan, gIndex, { ingredientChoices: { '#planks': 'birch_planks' } })
+  const names = cards.map((card) => card.name)
+  // Ingredients come before the items that use them.
+  assert.ok(names.indexOf('birch_planks') < names.indexOf('stick'))
+  assert.ok(names.indexOf('stick') < names.indexOf('torch'))
+  const torch = cards.find((card) => card.name === 'torch')!
+  assert.deepEqual(torch.slots, ['coal', null, null, 'stick', null, null, null, null, null])
+  assert.equal(torch.crafts, 1)
+  const table = cards.find((card) => card.name === 'crafting_table')!
+  assert.deepEqual(table.slots, ['birch_planks', 'birch_planks', null, 'birch_planks', 'birch_planks', null, null, null, null])
+  // A crafting recipe without a grid fills slots in order.
+  const stick = cards.find((card) => card.name === 'stick')!
+  assert.deepEqual(stick.slots.slice(0, 3), ['birch_planks', 'birch_planks', null])
+})
+
+test('recipe cards use one input slot for furnaces and stonecutters', () => {
+  const plan = planCrafting([{ name: 'stone_slab', quantity: 2 }], index, { recipeChoices: { stone_slab: 'stone_slab_from_stonecutting' } })
+  const cards = recipeCards(plan, index, { recipeChoices: { stone_slab: 'stone_slab_from_stonecutting' } })
+  assert.deepEqual(cards.map((card) => [card.name, card.recipe.type, card.slots]), [
+    ['stone', 'smelting', ['cobblestone']],
+    ['stone_slab', 'stonecutting', ['stone']],
+  ])
+})
+
+test('every bundled crafting recipe has a valid 3x3 grid', () => {
+  for (const version of ['1.21.11', '1.20.6']) {
+    const data = JSON.parse(readFileSync(new URL(`../public/data/minecraft/${version}.json`, import.meta.url), 'utf8')) as McDataset
+    for (const entry of data.recipes.filter((candidate) => candidate.type === 'crafting')) {
+      assert.match(entry.grid ?? '', /^[0-8.]{9}$/, `${version} ${entry.id}`)
+      const used = new Set([...entry.grid!].filter((symbol) => symbol !== '.').map(Number))
+      assert.equal(used.size, entry.ingredients.length, `${version} ${entry.id}: every ingredient appears in the grid`)
+      const filled = [...entry.grid!].filter((symbol) => symbol !== '.').length
+      assert.equal(filled, entry.ingredients.reduce((sum, ingredient) => sum + ingredient.quantity, 0), `${version} ${entry.id}: slot count matches quantities`)
+    }
   }
 })

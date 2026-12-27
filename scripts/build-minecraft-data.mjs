@@ -80,7 +80,12 @@ const TYPE_MAP = {
   'minecraft:smithing_transform': 'smithing',
 }
 
-/** One recipe → { id, type, result, count, ingredients: [{ options, quantity }] } or null when not plannable. */
+/**
+ * One recipe → { id, type, result, count, ingredients: [{ options, quantity }], grid? } or null when not plannable.
+ * `grid` (crafting recipes only) is the 3×3 crafting-table layout, row by row: 9 characters, each the index of the
+ * merged ingredient in that slot or "." for an empty slot. Shaped recipes keep their pattern (top-left aligned);
+ * shapeless and transmute recipes fill slots in order.
+ */
 function convertRecipe(id, recipe) {
   const type = TYPE_MAP[recipe.type]
   if (!type) return null
@@ -89,14 +94,24 @@ function convertRecipe(id, recipe) {
   if (!result) return null
   const count = typeof resultValue === 'object' && resultValue?.count ? resultValue.count : 1
   const slots = []
+  /** Option-set key per crafting-grid position (index 0–8), or null for an empty slot. */
+  const gridKeys = Array(9).fill(null)
   if (recipe.type === 'minecraft:crafting_shaped') {
     const uses = {}
-    for (const row of recipe.pattern) for (const symbol of row) if (symbol !== ' ') uses[symbol] = (uses[symbol] ?? 0) + 1
+    recipe.pattern.forEach((row, rowIndex) => {
+      ;[...row].forEach((symbol, column) => {
+        if (symbol === ' ') return
+        uses[symbol] = (uses[symbol] ?? 0) + 1
+        gridKeys[rowIndex * 3 + column] = ingredientOptions(recipe.key[symbol]).join('|')
+      })
+    })
     for (const [symbol, quantity] of Object.entries(uses)) slots.push({ options: ingredientOptions(recipe.key[symbol]), quantity })
   } else if (recipe.type === 'minecraft:crafting_shapeless') {
     for (const ingredient of recipe.ingredients) slots.push({ options: ingredientOptions(ingredient), quantity: 1 })
+    slots.forEach((slot, index) => (gridKeys[index] = slot.options.join('|')))
   } else if (recipe.type === 'minecraft:crafting_transmute') {
     slots.push({ options: ingredientOptions(recipe.input), quantity: 1 }, { options: ingredientOptions(recipe.material), quantity: 1 })
+    slots.forEach((slot, index) => (gridKeys[index] = slot.options.join('|')))
   } else if (type === 'smithing') {
     slots.push({ options: ingredientOptions(recipe.template), quantity: 1 }, { options: ingredientOptions(recipe.base), quantity: 1 }, { options: ingredientOptions(recipe.addition), quantity: 1 })
   } else {
@@ -110,7 +125,12 @@ function convertRecipe(id, recipe) {
     merged.set(key, { options: slot.options, quantity: (merged.get(key)?.quantity ?? 0) + slot.quantity })
   }
   if (merged.size === 0) return null
-  return { id, type, shaped: recipe.type === 'minecraft:crafting_shaped', result, count, ingredients: [...merged.values()] }
+  const converted = { id, type, shaped: recipe.type === 'minecraft:crafting_shaped', result, count, ingredients: [...merged.values()] }
+  if (type === 'crafting') {
+    const indexByKey = new Map([...merged.keys()].map((key, index) => [key, index]))
+    converted.grid = gridKeys.map((key) => (key && indexByKey.has(key) ? String(indexByKey.get(key)) : '.')).join('')
+  }
+  return converted
 }
 
 for (const version of VERSIONS) {

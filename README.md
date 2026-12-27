@@ -98,7 +98,7 @@ One tool with tabs and a preview from 480p to 8K; full screen keeps the display 
 
 ### Game Toolkit
 
-- Minecraft Crafting Calculator (Java Edition 1.21.11 or 1.20.6): search items with icons, add several items with amounts, and get the merged raw-material list (with stack counts), crafts needed, leftovers, an expandable crafting tree, an interactive dependency graph (zoom, pan, collapse branches, highlight paths), and a material-flow (Sankey) diagram, with PNG/SVG export and a copyable material list. Covers crafting-table, furnace/blast furnace/smoker/campfire, stonecutter, and smithing recipes; choose a recipe when an item has several, pick alternative ingredients (such as the wood type), and subtract items you already own
+- Minecraft Crafting Calculator (Java Edition 1.21.11 or 1.20.6): search items with icons, add several items with amounts, and get the merged raw-material list (with stack counts), crafts needed, leftovers, a Recipes view that shows each step as its 3×3 crafting table, furnace, stonecutter, or smithing layout in crafting order, an expandable crafting tree, an interactive dependency graph (zoom, pan, collapse branches, highlight paths), and a material-flow (Sankey) diagram, with PNG/SVG export and a copyable material list. Covers crafting-table, furnace/blast furnace/smoker/campfire, stonecutter, and smithing recipes; choose a recipe when an item has several, pick alternative ingredients (such as the wood type), and subtract items you already own
 - Minecraft Tick Calculator: convert game ticks ↔ seconds ↔ minutes as you type (20 ticks per second), with redstone ticks (2 game ticks each) and reference tables for 1–100 ticks and 1 second–20 minutes (one Minecraft day = 24,000 ticks)
 
 ## MindsKit Journal

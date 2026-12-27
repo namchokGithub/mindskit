@@ -23,6 +23,11 @@ export interface McRecipe {
   /** Items produced per craft. */
   count: number
   ingredients: McIngredient[]
+  /**
+   * Crafting-table layout for `crafting` recipes, row by row: 9 characters, each an index into `ingredients`
+   * or "." for an empty slot. Shaped recipes keep their pattern; shapeless ones fill slots in order.
+   */
+  grid?: string
 }
 
 export interface McDataset {
@@ -252,4 +257,62 @@ export function formatStacks(quantity: number, stackSize: number): string {
 /** Plain-text material list for copying. */
 export function formatMaterialList(plan: CraftPlan, displayName: (name: string) => string): string {
   return plan.materials.map((material) => `${material.quantity} × ${displayName(material.name)}`).join('\n')
+}
+
+/** One station step of a plan, laid out as the game shows it. */
+export interface RecipeCard {
+  name: string
+  recipe: McRecipe
+  /** Times the recipe runs in the whole plan. */
+  crafts: number
+  /** Items made in total (crafts × count). */
+  produced: number
+  /**
+   * Input slots with the item used in each (the chosen alternative), or null when empty:
+   * 9 for the crafting table, 3 for smithing (template, base, addition), 1 for furnaces, campfire, and stonecutter.
+   */
+  slots: (string | null)[]
+}
+
+/** Crafting-table slots from `recipe.grid`, or filled in order when a recipe has no grid. */
+function craftingSlots(recipe: McRecipe, pick: (ingredient: McIngredient) => string): (string | null)[] {
+  if (recipe.grid?.length === 9) {
+    return [...recipe.grid].map((symbol) => {
+      const ingredient = symbol === '.' ? undefined : recipe.ingredients[Number(symbol)]
+      return ingredient ? pick(ingredient) : null
+    })
+  }
+  const slots: (string | null)[] = recipe.ingredients.flatMap((ingredient) => Array<string>(ingredient.quantity).fill(pick(ingredient)))
+  return [...slots, ...Array<null>(9).fill(null)].slice(0, 9)
+}
+
+/**
+ * The plan's crafting steps as station layouts, in the order to make them: ingredients before the items that
+ * use them (post-order over the crafting tree). Uses the recipe and ingredient choices the plan used.
+ */
+export function recipeCards(plan: CraftPlan, index: McIndex, settings: CraftSettings = {}): RecipeCard[] {
+  const recipeIdByName = new Map<string, string>()
+  const order: string[] = []
+  const visit = (node: CraftNode) => {
+    node.children.forEach(visit)
+    if (node.crafts > 0 && node.recipeId && !recipeIdByName.has(node.name)) {
+      recipeIdByName.set(node.name, node.recipeId)
+      order.push(node.name)
+    }
+  }
+  plan.tree.forEach(visit)
+
+  const pick = (ingredient: McIngredient) => chosenOption(ingredient, index, settings)
+  return order.flatMap((name) => {
+    const recipe = index.byResult.get(name)?.find((candidate) => candidate.id === recipeIdByName.get(name))
+    const step = plan.steps.find((candidate) => candidate.name === name)
+    if (!recipe || !step) return []
+    const slots =
+      recipe.type === 'crafting'
+        ? craftingSlots(recipe, pick)
+        : recipe.type === 'smithing'
+          ? recipe.ingredients.map(pick)
+          : [pick(recipe.ingredients[0])]
+    return [{ name, recipe, crafts: step.crafts, produced: step.produced, slots }]
+  })
 }
